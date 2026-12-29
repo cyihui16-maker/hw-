@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORDER TRACKING | 7-11 貨態查詢系統</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts：韓系高級感襯線體與乾淨英數字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'soft-bg': '#FDF6F7',       // 柔霧淺粉背景
+                        'blush': '#F0D7DC',         // 淺粉邊框與線條
+                        'rose-primary': '#D8A7B1',  // 玫瑰粉重點色
+                        'rose-dark': '#C48B96',     // 深玫瑰粉懸停色
+                        'charcoal': '#333333',      // 深炭灰主文字
+                        'muted-gray': '#8A7E80',    // 柔和灰褐輔助文字
+                    },
+                    fontFamily: {
+                        'serif-tc': ['"Noto Serif TC"', 'serif'],
+                        'sans-en': ['"Montserrat"', 'sans-serif'],
+                        'sans-tc': ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDF6F7;
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(255, 255, 255, 0.95) 0%, transparent 45%),
+                radial-gradient(circle at 88% 85%, rgba(216, 167, 177, 0.22) 0%, transparent 50%);
+            color: #333333;
+            font-family: 'Noto Sans TC', 'Montserrat', sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .luxury-card {
+            background-color: #FFFFFF;
+            border-radius: 22px;
+            border: 1px solid rgba(240, 215, 220, 0.85);
+            box-shadow: 0 14px 36px -14px rgba(196, 139, 150, 0.2);
+        }
+
+        .luxury-input {
+            background-color: #FFFCFD;
+            border: 1px solid #F0D7DC;
+            border-radius: 14px;
+            transition: all 0.25s ease;
+        }
+
+        .luxury-input:focus {
+            outline: none;
+            border-color: #D8A7B1;
+            box-shadow: 0 0 0 4px rgba(216, 167, 177, 0.18);
+            background-color: #FFFFFF;
+        }
+
+        .luxury-btn {
+            background-color: #D8A7B1;
+            color: #FFFFFF;
+            border-radius: 14px;
+            transition: all 0.25s ease;
+            letter-spacing: 0.08em;
+            cursor: pointer;
+        }
+
+        .luxury-btn:hover {
+            background-color: #C48B96;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px -4px rgba(196, 139, 150, 0.42);
+        }
+
+        .luxury-btn:active {
+            transform: translateY(0);
+        }
+
+        .luxury-btn-outline {
+            background-color: #FFFFFF;
+            color: #C48B96;
+            border: 1px solid #F0D7DC;
+            border-radius: 14px;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .luxury-btn-outline:hover {
+            background-color: #FDF6F7;
+            border-color: #D8A7B1;
+        }
+
+        .fade-slide-in {
+            animation: fadeSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between">
+
+    <!-- 主內容區（無頂部雙頁籤，給客人最純淨的查詢體驗） -->
+    <main class="flex-1 w-full max-w-xl mx-auto px-5 py-10 sm:py-14 flex flex-col justify-center">
+
+        <!-- ========================================== -->
+        <!-- 畫面 1：純淨客人查詢端（預設顯示） -->
+        <!-- ========================================== -->
+        <section id="customerPanel" class="space-y-6 fade-slide-in">
+            <!-- 品牌標題 -->
+            <div class="text-center mb-8 space-y-2.5">
+                <p class="font-sans-en text-[11px] sm:text-xs tracking-[0.35em] text-rose-dark uppercase font-medium">Order Tracking</p>
+                <h1 class="font-serif-tc text-2xl sm:text-3xl tracking-[0.16em] text-charcoal font-medium">貨態查詢系統</h1>
+                <div class="w-10 h-[1px] bg-blush mx-auto mt-4"></div>
+            </div>
+
+            <!-- 第一個卡片：輸入姓名查詢貨物編碼 -->
+            <div class="luxury-card p-7 sm:p-9 space-y-6">
+                <div class="space-y-1.5">
+                    <span class="font-sans-en text-[11px] tracking-[0.22em] text-rose-dark uppercase font-medium">Step 01</span>
+                    <h2 class="font-serif-tc text-lg text-charcoal tracking-wider">查詢您的專屬貨物編碼</h2>
+                </div>
+
+                <form id="searchForm" onsubmit="handleCustomerSearch(event)" class="space-y-4">
+                    <div>
+                        <input
+                            type="text"
+                            id="customerNameInput"
+                            placeholder="請輸入您的訂購姓名"
+                            autocomplete="off"
+                            required
+                            class="luxury-input w-full px-5 py-3.5 text-sm sm:text-base text-charcoal placeholder:text-[#C8B9BC]"
+                        >
+                    </div>
+                    <button type="submit" id="searchBtn" class="luxury-btn w-full py-3.5 text-sm font-medium">
+                        查詢貨物編碼
+                    </button>
+                </form>
+
+                <!-- 查詢結果顯示區 -->
+                <div id="searchResultArea" class="hidden pt-5 border-t border-blush/60 fade-slide-in">
+                    <!-- 動態填入查詢結果 -->
+                </div>
+            </div>
+
+            <!-- 第二個卡片：連結 7-11 交貨便貨態查詢官網（查到後顯示） -->
+            <div id="stepTwoCard" class="luxury-card p-7 sm:p-9 space-y-5 hidden fade-slide-in">
+                <div class="space-y-1.5">
+                    <span class="font-sans-en text-[11px] tracking-[0.22em] text-rose-dark uppercase font-medium">Step 02</span>
+                    <h2 class="font-serif-tc text-lg text-charcoal tracking-wider">前往 7-11 查詢貨態</h2>
+                </div>
+                <p class="text-sm text-muted-gray leading-relaxed font-light">
+                    複製上方貨物編碼後，點擊下方按鈕前往 7-11 交貨便官網貼上即可查詢即時包裹進度。
+                </p>
+
+                <!-- 真正的 <a> 連結按鈕 -->
+                <a
+                    href="https://eservice.7-11.com.tw/e-tracking/search.aspx"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="luxury-btn w-full py-4 text-sm font-medium tracking-widest flex items-center justify-center space-x-2 no-underline"
+                >
+                    <span>前往 7-11 貨態查詢官網</span>
+                    <span class="text-base leading-none">↗</span>
+                </a>
+
+                <!-- 備用方案：複製官網網址（防止預覽視窗或 App 內建瀏覽器阻擋跳轉） -->
+                <div class="pt-2 text-center space-y-2">
+                    <p class="text-[11px] text-muted-gray/80 font-light">
+                        若預覽視窗阻擋開啟，可點此複製官網網址
+                    </p>
+                    <button
+                        type="button"
+                        onclick="copyText('https://eservice.7-11.com.tw/e-tracking/search.aspx', this, '複製 7-11 官網網址')"
+                        class="text-xs text-rose-dark hover:text-charcoal underline underline-offset-4 decoration-blush transition-colors cursor-pointer"
+                    >
+                        <span>複製 7-11 官網網址</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 畫面 2：賣家管理後台（密碼驗證通過後才顯示） -->
+        <!-- ========================================== -->
+        <section id="adminPanel" class="hidden space-y-6 fade-slide-in">
+            <!-- 返回按鈕列 -->
+            <div class="flex items-center justify-between">
+                <button
+                    type="button"
+                    onclick="exitAdminPanel()"
+                    class="luxury-btn-outline px-4 py-2 text-xs font-medium tracking-wider inline-flex items-center space-x-1.5"
+                >
+                    <span>←</span>
+                    <span>返回客人查詢</span>
+                </button>
+                <span class="font-sans-en text-[10px] tracking-[0.25em] text-rose-dark uppercase font-medium">Seller Studio</span>
+            </div>
+
+            <!-- 後台標題 -->
+            <div class="text-center pb-2 space-y-2">
+                <h1 class="font-serif-tc text-2xl sm:text-3xl tracking-[0.16em] text-charcoal font-medium">賣家管理後台</h1>
+                <p class="text-xs text-muted-gray font-light tracking-wide">新增或更新後即時同步至客人查詢畫面</p>
+                <div class="w-10 h-[1px] bg-blush mx-auto mt-3"></div>
+            </div>
+
+            <!-- 新增／更新表單卡片 -->
+            <div id="adminFormCard" class="luxury-card p-6 sm:p-8 space-y-5">
+                <div class="flex items-center justify-between border-b border-blush/50 pb-3">
+                    <h2 class="font-serif-tc text-base sm:text-lg text-charcoal tracking-wider">新增／更新貨物編碼</h2>
+                    <span id="editModeBadge" class="hidden text-[11px] bg-soft-bg text-rose-dark px-2.5 py-1 rounded-full border border-blush font-medium">編輯模式</span>
+                </div>
+
+                <form id="adminForm" onsubmit="handleAdminSave(event)" class="space-y-4">
+                    <div class="space-y-1.5">
+                        <label for="adminNameInput" class="block text-xs text-muted-gray tracking-wider">客人姓名</label>
+                        <input
+                            type="text"
+                            id="adminNameInput"
+                            placeholder="例如：陳小美"
+                            required
+                            autocomplete="off"
+                            class="luxury-input w-full px-4 py-3 text-sm text-charcoal placeholder:text-[#C8B9BC]"
+                        >
+                    </div>
+                    <div class="space-y-1.5">
+                        <label for="adminCodeInput" class="block text-xs text-muted-gray tracking-wider">7-11 貨物編碼</label>
+                        <input
+                            type="text"
+                            id="adminCodeInput"
+                            placeholder="例如：K12345678901"
+                            required
+                            autocomplete="off"
+                            class="luxury-input w-full px-4 py-3 text-sm font-sans-en tracking-wider text-charcoal uppercase placeholder:text-[#C8B9BC]"
+                        >
+                    </div>
+                    <div class="flex space-x-3 pt-1">
+                        <button type="submit" id="saveBtn" class="luxury-btn flex-1 py-3.5 text-sm font-medium">
+                            儲存並同步
+                        </button>
+                        <button type="button" id="cancelEditBtn" onclick="resetAdminForm()" class="hidden luxury-btn-outline px-4 py-3.5 text-xs font-medium">
+                            取消
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 已登記名單列表卡片 -->
+            <div class="luxury-card p-6 sm:p-8 space-y-5">
+                <div class="flex items-center justify-between border-b border-blush/50 pb-3">
+                    <div class="flex items-center space-x-2">
+                        <h2 class="font-serif-tc text-base sm:text-lg text-charcoal tracking-wider">已登記名單</h2>
+                        <span id="orderCountBadge" class="text-[11px] font-sans-en text-rose-dark bg-soft-bg border border-blush/60 px-2.5 py-0.5 rounded-full">0 筆</span>
+                    </div>
+                    <span id="syncStatusText" class="text-[11px] text-muted-gray flex items-center space-x-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        <span>連線中...</span>
+                    </span>
+                </div>
+
+                <!-- 搜尋篩選欄 -->
+                <div>
+                    <input
+                        type="text"
+                        id="adminFilterInput"
+                        oninput="renderAdminList()"
+                        placeholder="搜尋已登記的客人姓名或貨物編碼..."
+                        class="luxury-input w-full px-4 py-2.5 text-xs sm:text-sm text-charcoal placeholder:text-[#C8B9BC]"
+                    >
+                </div>
+
+                <!-- 名單內容區 -->
+                <div id="adminListContainer" class="space-y-3 max-h-[420px] overflow-y-auto no-scrollbar pr-1">
+                    <p class="text-center text-xs text-muted-gray py-8">正在載入名單...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾：極低調的「管理員入口」隱藏按鈕 -->
+    <footer class="w-full text-center py-6 px-4 space-y-2">
+        <p class="font-sans-en text-[10px] tracking-[0.25em] text-muted-gray/60 uppercase">© 7-11 Order Tracking Concierge</p>
+        <div>
+            <button
+                type="button"
+                onclick="openPasswordModal()"
+                class="text-[10px] tracking-[0.18em] text-[#C8B9BC] hover:text-rose-dark transition-colors cursor-pointer bg-transparent border-0"
+            >
+                管理員入口
+            </button>
+        </div>
+    </footer>
+
+    <!-- 自訂 Toast 提示訊息 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-charcoal/95 text-white text-xs sm:text-sm px-5 py-3 rounded-full shadow-lg tracking-wider transition-all duration-300 opacity-0 pointer-events-none translate-y-3 z-50 whitespace-nowrap">
+        提示訊息
+    </div>
+
+    <!-- 優雅的白粉極簡密碼輸入 Modal（預設密碼：8888） -->
+    <div id="passwordModal" class="fixed inset-0 bg-charcoal/30 backdrop-blur-[3px] flex items-center justify-center p-5 opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        <div class="luxury-card p-7 max-w-xs w-full text-center space-y-5 transform scale-95 transition-transform duration-200" id="passwordModalCard">
+            <div class="space-y-1.5">
+                <p class="font-sans-en text-[10px] tracking-[0.3em] text-rose-dark uppercase font-medium">Admin Access</p>
+                <h3 class="font-serif-tc text-lg text-charcoal tracking-wider">請輸入管理密碼</h3>
+            </div>
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+                <div>
+                    <input
+                        type="password"
+                        id="adminPasswordInput"
+                        placeholder="請輸入 4 位數密碼"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        required
+                        class="luxury-input w-full px-4 py-3 text-center text-sm tracking-[0.3em] text-charcoal placeholder:text-[#C8B9BC] placeholder:tracking-normal"
+                    >
+                    <p id="passwordErrorMsg" class="hidden text-[11px] text-[#C48B96] mt-2">密碼不正確，請重新輸入</p>
+                </div>
+                <div class="flex space-x-3 pt-1">
+                    <button type="button" onclick="closePasswordModal()" class="luxury-btn-outline flex-1 py-2.5 text-xs font-medium">取消</button>
+                    <button type="submit" class="luxury-btn flex-1 py-2.5 text-xs font-medium">進入後台</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 自訂刪除確認 Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-charcoal/30 backdrop-blur-[2px] flex items-center justify-center p-5 opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        <div class="luxury-card p-6 max-w-xs w-full text-center space-y-5 transform scale-95 transition-transform duration-200" id="deleteModalCard">
+            <h3 class="font-serif-tc text-lg text-charcoal tracking-wider">確認刪除紀錄</h3>
+            <p class="text-xs text-muted-gray leading-relaxed">
+                確定要刪除「<span id="deleteTargetName" class="text-charcoal font-medium"></span>」的貨物編碼嗎？刪除後客人前台將無法查詢到此資料。
+            </p>
+            <div class="flex space-x-3 pt-1">
+                <button type="button" onclick="closeDeleteModal()" class="luxury-btn-outline flex-1 py-2.5 text-xs font-medium">取消</button>
+                <button type="button" onclick="confirmDeleteOrder()" class="bg-[#C48B96] hover:bg-[#B27682] text-white rounded-[14px] flex-1 py-2.5 text-xs font-medium transition-colors cursor-pointer">確認刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase 即時同步與互動邏輯 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. 管理員密碼保護與畫面切換邏輯
+        // ==========================================
+        const ADMIN_PASSWORD = "8888";
+
+        window.openPasswordModal = function() {
+            const modal = document.getElementById('passwordModal');
+            const card = document.getElementById('passwordModalCard');
+            const input = document.getElementById('adminPasswordInput');
+            const errorMsg = document.getElementById('passwordErrorMsg');
+
+            input.value = '';
+            errorMsg.classList.add('hidden');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            card.classList.remove('scale-95');
+            card.classList.add('scale-100');
+
+            setTimeout(() => input.focus(), 120);
+        };
+
+        window.closePasswordModal = function() {
+            const modal = document.getElementById('passwordModal');
+            const card = document.getElementById('passwordModalCard');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+        };
+
+        window.verifyAdminPassword = function(e) {
+            e.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const errorMsg = document.getElementById('passwordErrorMsg');
+
+            if (input.value.trim() === ADMIN_PASSWORD) {
+                closePasswordModal();
+                showAdminPanel();
+                showToast("已進入賣家管理後台");
+            } else {
+                errorMsg.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        };
+
+        function showAdminPanel() {
+            const customerPanel = document.getElementById('customerPanel');
+            const adminPanel = document.getElementById('adminPanel');
+            customerPanel.classList.add('hidden');
+            adminPanel.classList.remove('hidden', 'fade-slide-in');
+            void adminPanel.offsetWidth;
+            adminPanel.classList.add('fade-slide-in');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.exitAdminPanel = function() {
+            const customerPanel = document.getElementById('customerPanel');
+            const adminPanel = document.getElementById('adminPanel');
+            adminPanel.classList.add('hidden');
+            customerPanel.classList.remove('hidden', 'fade-slide-in');
+            void customerPanel.offsetWidth;
+            customerPanel.classList.add('fade-slide-in');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // ==========================================
+        // 2. 全域狀態與預設示範資料
+        // ==========================================
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let hasSeededDemo = false;
+        let pendingDeleteDocId = null;
+        let isEditing = false;
+
+        // 預設示範資料：姓名「測試」、編碼「K12345678901」
+        const DEMO_ORDER = {
+            name: '測試',
+            code: 'K12345678901',
+            updatedAt: Date.now()
+        };
+
+        let ordersData = [{ id: makeDocId(DEMO_ORDER.name), ...DEMO_ORDER }];
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        const COLLECTION_NAME = 'tracking_orders';
+
+        function makeDocId(name) {
+            return encodeURIComponent(name.trim().toLowerCase());
+        }
+
+        // ==========================================
+        // 3. 初始化 Firebase Firestore（規則 1、2、3）
+        // ==========================================
+        async function initFirebase() {
+            renderAdminList();
+
+            if (!firebaseConfig) {
+                setSyncStatus('本機預覽模式', 'bg-amber-400');
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        listenToOrders();
+                    }
+                });
+            } catch (error) {
+                console.error("初始化失敗:", error);
+                setSyncStatus('連線異常（使用本機資料）', 'bg-amber-400');
+            }
+        }
+
+        function listenToOrders() {
+            if (!db || !currentUser) return;
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME);
+
+            onSnapshot(colRef, async (snapshot) => {
+                if (snapshot.empty && !hasSeededDemo) {
+                    hasSeededDemo = true;
+                    try {
+                        const demoId = makeDocId(DEMO_ORDER.name);
+                        const demoRef = doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, demoId);
+                        await setDoc(demoRef, {
+                            name: DEMO_ORDER.name,
+                            code: DEMO_ORDER.code,
+                            updatedAt: Date.now()
+                        });
+                    } catch (seedErr) {
+                        console.warn("寫入示範資料失敗:", seedErr);
+                    }
+                    return;
+                }
+
+                const list = [];
+                snapshot.forEach((docSnap) => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                ordersData = list;
+                setSyncStatus('已即時同步', 'bg-emerald-400');
+                renderAdminList();
+            }, (error) => {
+                console.error("讀取資料失敗:", error);
+                setSyncStatus('同步失敗', 'bg-rose-400');
+                showToast("無法即時同步雲端資料");
+            });
+        }
+
+        function setSyncStatus(label, dotColorClass) {
+            const el = document.getElementById('syncStatusText');
+            if (!el) return;
+            el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotColorClass}"></span><span>${escapeHtml(label)}</span>`;
+        }
+
+        // ==========================================
+        // 4. 客人查詢功能
+        // ==========================================
+        window.handleCustomerSearch = function(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('customerNameInput');
+            const name = inputEl.value.trim();
+            if (!name) return;
+
+            const resultArea = document.getElementById('searchResultArea');
+            const stepTwoCard = document.getElementById('stepTwoCard');
+
+            const found = ordersData.find(item => (item.name || '').trim().toLowerCase() === name.toLowerCase());
+
+            resultArea.classList.remove('hidden', 'fade-slide-in');
+            void resultArea.offsetWidth;
+            resultArea.classList.add('fade-slide-in');
+
+            if (found) {
+                resultArea.innerHTML = `
+                    <div class="text-center space-y-4">
+                        <p class="text-sm text-muted-gray">
+                            嗨，<span class="text-charcoal font-medium">${escapeHtml(found.name)}</span>，您的貨物編碼為：
+                        </p>
+                        <div class="bg-soft-bg border border-blush rounded-2xl py-5 px-4">
+                            <p class="font-sans-en text-2xl sm:text-3xl tracking-[0.18em] text-charcoal font-medium select-all">${escapeHtml(found.code)}</p>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="copyText('${escapeJs(found.code)}', this, '一鍵複製編碼')"
+                            class="luxury-btn w-full sm:w-auto px-8 py-3 text-sm font-medium inline-flex items-center justify-center"
+                        >
+                            <span>一鍵複製編碼</span>
+                        </button>
+                    </div>
+                `;
+                stepTwoCard.classList.remove('hidden', 'fade-slide-in');
+                void stepTwoCard.offsetWidth;
+                stepTwoCard.classList.add('fade-slide-in');
+            } else {
+                resultArea.innerHTML = `
+                    <div class="text-center bg-soft-bg/70 border border-blush/60 rounded-2xl p-5">
+                        <p class="text-sm text-muted-gray leading-relaxed">
+                            查無「<span class="text-charcoal">${escapeHtml(name)}</span>」的出貨紀錄，<br>
+                            請確認姓名是否輸入正確，或聯繫客服確認。
+                        </p>
+                    </div>
+                `;
+                stepTwoCard.classList.add('hidden');
+            }
+        };
+
+        // ==========================================
+        // 5. 賣家管理後台功能
+        // ==========================================
+        window.handleAdminSave = async function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('adminNameInput');
+            const codeInput = document.getElementById('adminCodeInput');
+            const saveBtn = document.getElementById('saveBtn');
+
+            const name = nameInput.value.trim();
+            const code = codeInput.value.trim().toUpperCase();
+            if (!name || !code) return;
+
+            const docId = makeDocId(name);
+            const payload = { name, code, updatedAt: Date.now() };
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = '同步中...';
+
+            try {
+                if (db && currentUser) {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, docId);
+                    await setDoc(docRef, payload);
+                } else {
+                    const idx = ordersData.findIndex(item => item.id === docId);
+                    if (idx >= 0) {
+                        ordersData[idx] = { id: docId, ...payload };
+                    } else {
+                        ordersData.unshift({ id: docId, ...payload });
+                    }
+                    renderAdminList();
+                }
+
+                showToast(isEditing ? `已更新「${name}」的貨物編碼 ✓` : `已儲存並同步「${name}」✓`);
+                resetAdminForm();
+            } catch (error) {
+                console.error("儲存失敗:", error);
+                showToast("儲存失敗，請稍後再試");
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = '儲存並同步';
+            }
+        };
+
+        window.renderAdminList = function() {
+            const container = document.getElementById('adminListContainer');
+            const countBadge = document.getElementById('orderCountBadge');
+            const filterText = (document.getElementById('adminFilterInput')?.value || '').trim().toLowerCase();
+
+            const filtered = ordersData.filter(item =>
+                (item.name || '').toLowerCase().includes(filterText) ||
+                (item.code || '').toLowerCase().includes(filterText)
+            );
+
+            countBadge.textContent = `${ordersData.length} 筆`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-center text-xs text-muted-gray py-8">目前沒有符合的出貨紀錄</p>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const timeStr = formatTime(item.updatedAt);
+                return `
+                    <div class="bg-[#FFFCFD] border border-blush/70 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-rose-primary transition-colors">
+                        <div class="space-y-1">
+                            <div class="flex items-center space-x-2">
+                                <span class="font-medium text-sm text-charcoal">${escapeHtml(item.name)}</span>
+                                <span class="text-[11px] text-muted-gray font-sans-en">${timeStr}</span>
+                            </div>
+                            <p class="font-sans-en text-sm sm:text-base tracking-[0.14em] text-rose-dark font-medium">${escapeHtml(item.code)}</p>
+                        </div>
+                        <div class="flex items-center space-x-2 self-end sm:self-center">
+                            <button type="button" onclick="copyText('${escapeJs(item.code)}', this, '複製')" class="text-xs px-3 py-1.5 rounded-xl border border-blush text-muted-gray hover:text-charcoal hover:bg-soft-bg transition-colors cursor-pointer">
+                                複製
+                            </button>
+                            <button type="button" onclick="startEditOrder('${escapeJs(item.name)}', '${escapeJs(item.code)}')" class="text-xs px-3 py-1.5 rounded-xl border border-blush text-rose-dark hover:bg-soft-bg transition-colors cursor-pointer">
+                                編輯
+                            </button>
+                            <button type="button" onclick="openDeleteModal('${escapeJs(item.id)}', '${escapeJs(item.name)}')" class="text-xs px-3 py-1.5 rounded-xl border border-transparent text-[#C48B96] hover:bg-soft-bg transition-colors cursor-pointer">
+                                刪除
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.startEditOrder = function(name, code) {
+            document.getElementById('adminNameInput').value = name;
+            document.getElementById('adminCodeInput').value = code;
+            document.getElementById('editModeBadge').classList.remove('hidden');
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('saveBtn').textContent = '確認更新並同步';
+            isEditing = true;
+            document.getElementById('adminFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        window.resetAdminForm = function() {
+            document.getElementById('adminForm').reset();
+            document.getElementById('editModeBadge').classList.add('hidden');
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            document.getElementById('saveBtn').textContent = '儲存並同步';
+            isEditing = false;
+        };
+
+        window.openDeleteModal = function(docId, name) {
+            pendingDeleteDocId = docId;
+            document.getElementById('deleteTargetName').textContent = name;
+            const modal = document.getElementById('deleteModal');
+            const card = document.getElementById('deleteModalCard');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            card.classList.remove('scale-95');
+            card.classList.add('scale-100');
+        };
+
+        window.closeDeleteModal = function() {
+            pendingDeleteDocId = null;
+            const modal = document.getElementById('deleteModal');
+            const card = document.getElementById('deleteModalCard');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            card.classList.remove('scale-100');
+            card.classList.add('scale-95');
+        };
+
+        window.confirmDeleteOrder = async function() {
+            if (!pendingDeleteDocId) return;
+            const targetId = pendingDeleteDocId;
+            closeDeleteModal();
+
+            try {
+                if (db && currentUser) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', COLLECTION_NAME, targetId));
+                } else {
+                    ordersData = ordersData.filter(item => item.id !== targetId);
+                    renderAdminList();
+                }
+                showToast("已成功刪除該筆紀錄");
+            } catch (error) {
+                console.error("刪除失敗:", error);
+                showToast("刪除失敗，請稍後再試");
+            }
+        };
+
+        // ==========================================
+        // 6. 工具函式（複製文字、Toast、時間格式）
+        // ==========================================
+        window.copyText = function(text, btnEl = null, originalText = '') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製到剪貼簿 ✓');
+                if (btnEl) {
+                    const span = btnEl.querySelector('span') || btnEl;
+                    span.textContent = '已複製 ✓';
+                    setTimeout(() => {
+                        span.textContent = originalText;
+                    }, 1600);
+                }
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2400);
+        }
+
+        function formatTime(ts) {
+            if (!ts) return '';
+            const d = new Date(ts);
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            const h = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            return `${m}/${day} ${h}:${min}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function escapeJs(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+
+        // 啟動應用程式
+        initFirebase();
+    </script>
+</body>
+</html>
